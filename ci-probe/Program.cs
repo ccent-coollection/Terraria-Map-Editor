@@ -1,12 +1,14 @@
 using System;
 using System.IO;
 using System.Linq;
+using ReactiveUI.Builder;
 using TEdit.Terraria;
 
 internal static class Program
 {
     private static int Main(string[] args)
     {
+        RxAppBuilder.CreateReactiveUIBuilder().BuildApp();
         WorldConfiguration.Initialize();
 
         string path = args.Length > 0 ? args[0] : "fixtures/火龙果精华之地.wld";
