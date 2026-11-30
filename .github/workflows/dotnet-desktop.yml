@@ -34,7 +34,7 @@ jobs:
 
       - name: Build and package
         shell: pwsh
-        run: ./build.ps1
+        run: ./build.ps1 -Version "5.1.0-ci.${{ github.run_number }}" -Channel ci
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
