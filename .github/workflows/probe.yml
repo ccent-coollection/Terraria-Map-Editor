@@ -1,0 +1,29 @@
+name: tmod-probe
+
+on:
+  push:
+    branches:
+      - probe
+
+jobs:
+  probe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Extract world fixtures
+        shell: pwsh
+        run: Expand-Archive -Path fixtures.zip -DestinationPath fixtures -Force
+
+      - name: Load/save/reload probe
+        shell: pwsh
+        run: |
+          dotnet run --project ci-probe/ci-probe.csproj -c Release -- "fixtures/火龙果精华之地.wld"
+          Write-Host "probe-exit=$LASTEXITCODE"
