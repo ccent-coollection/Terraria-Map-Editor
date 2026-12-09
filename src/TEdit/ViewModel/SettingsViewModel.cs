@@ -200,7 +200,8 @@ public partial class SettingsViewModel
             EditorType = SettingEditorType.CheckBox,
             Getter = () => wvm.IsAutoSaveEnabled,
             Setter = v => wvm.IsAutoSaveEnabled = (bool)v
-        }
+        });
+
         AllSettings.Add(new SettingItem
         {
             Name = Language.settings_autosave_interval,
