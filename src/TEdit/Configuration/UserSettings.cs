@@ -16,6 +16,7 @@ public class UserSettings : INotifyPropertyChanged
 
     private string _terrariaPath = "";
     private bool _autosave = true;
+    private int _autosaveIntervalMinutes = 10;
     private UpdateMode _updateMode = UpdateMode.AutoDownload;
     private LanguageSelection _language = LanguageSelection.Automatic;
     private int _telemetry = -1;
@@ -90,6 +91,15 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _autosave;
         set => SetField(ref _autosave, value);
+    }
+    /// <summary>
+    /// Minutes between automatic autosaves. Saving a large world is expensive, so the
+    /// interval is configurable instead of a fixed three minutes.
+    /// </summary>
+    public int AutosaveIntervalMinutes
+    {
+        get => _autosaveIntervalMinutes;
+        set => SetField(ref _autosaveIntervalMinutes, Math.Clamp(value, 1, 60));
     }
 
     [JsonConverter(typeof(UpdateModeJsonConverter))]

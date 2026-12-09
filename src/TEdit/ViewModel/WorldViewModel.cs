@@ -236,8 +236,8 @@ public partial class WorldViewModel : ReactiveObject
 
         _saveTimer.AutoReset = true;
         _saveTimer.Elapsed += SaveTimerTick;
-        // 3 minute save timer
-        _saveTimer.Interval = 3 * 60 * 1000;
+        // Configurable autosave interval; large worlds take a long time to save.
+        _saveTimer.Interval = AutoSaveIntervalMs;
 
         // Populate NPC list from static config (world-specific state synced on load)
         RefreshAllNpcs();
@@ -2189,6 +2189,24 @@ public partial class WorldViewModel : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref _isAutoSaveEnabled, value);
             UserSettingsService.Current.Autosave = _isAutoSaveEnabled;
+        }
+    }
+
+    private static double AutoSaveIntervalMs => Math.Clamp(UserSettingsService.Current.AutosaveIntervalMinutes, 1, 60) * 60 * 1000d;
+
+    /// <summary>
+    /// Minutes between automatic autosaves. Changing this applies to the running timer immediately.
+    /// </summary>
+    public int AutoSaveIntervalMinutes
+    {
+        get => Math.Clamp(UserSettingsService.Current.AutosaveIntervalMinutes, 1, 60);
+        set
+        {
+            int clamped = Math.Clamp(value, 1, 60);
+            if (UserSettingsService.Current.AutosaveIntervalMinutes == clamped) return;
+            UserSettingsService.Current.AutosaveIntervalMinutes = clamped;
+            _saveTimer.Interval = AutoSaveIntervalMs;
+            this.RaisePropertyChanged(nameof(AutoSaveIntervalMinutes));
         }
     }
 

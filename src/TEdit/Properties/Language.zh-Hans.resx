@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -3516,6 +3516,12 @@ TEdit 最大世界尺寸：{1}
   </data>
   <data name="settings_autosave_desc" xml:space="preserve">
     <value>定时自动保存世界</value>
+  </data>
+  <data name="settings_autosave_interval" xml:space="preserve">
+    <value>自动保存间隔（分钟）</value>
+  </data>
+  <data name="settings_autosave_interval_desc" xml:space="preserve">
+    <value>世界自动保存的频率。大型世界保存耗时较长。</value>
   </data>
   <data name="settings_brush_preview" xml:space="preserve">
     <value>高质量画笔预览</value>
