@@ -50,12 +50,59 @@ public partial class NbtNodeViewModel
 
     public ObservableCollection<NbtNodeViewModel> Children { get; } = [];
 
+    private bool _childrenLoaded;
+
+    /// <summary>
+    /// Number of child entries. Known from the raw value before children are materialized.
+    /// </summary>
+    public int ChildCount => _childrenLoaded ? Children.Count : RawChildCount(RawValue);
+
+    private static int RawChildCount(object? value) => value switch
+    {
+        TagCompound compound => compound.Count,
+        IList list => list.Count,
+        _ => 0,
+    };
+
+    private static NbtNodeViewModel CreatePlaceholder() => new()
+    {
+        Name = "...",
+        TypeLabel = "Pending",
+        IsLeaf = true,
+    };
+
+    /// <summary>
+    /// Materializes children for a container node. A twld with mod data can hold millions of
+    /// NBT entries, so the tree is built on demand as nodes are expanded.
+    /// </summary>
+    public void EnsureChildrenLoaded()
+    {
+        if (_childrenLoaded || IsLeaf) return;
+        _childrenLoaded = true;
+        Children.Clear();
+
+        switch (RawValue)
+        {
+            case TagCompound compound:
+                foreach (var kvp in compound)
+                    Children.Add(FromTag(kvp.Key, kvp.Value));
+                break;
+            case IList list:
+                for (int i = 0; i < list.Count; i++)
+                    Children.Add(FromTag($"[{i}]", list[i]));
+                break;
+        }
+
+        this.RaisePropertyChanged(nameof(ChildCount));
+        this.RaisePropertyChanged(nameof(DisplayText));
+    }
+
     /// <summary>
     /// Display text for the node: "Name: Value" for leaves, "Name (Type, Count)" for containers.
     /// </summary>
     public string DisplayText => IsLeaf
         ? $"{Name}: {ValuePreview}"
-        : $"{Name} ({TypeLabel}, {Children.Count})";
+        : $"{Name} ({TypeLabel}, {ChildCount})";
 
     /// <summary>
     /// Recursively builds an NbtNodeViewModel tree from a TagCompound key-value pair.
@@ -102,10 +149,8 @@ public partial class NbtNodeViewModel
             EntityKind = entityKind,
         };
 
-        foreach (var kvp in compound)
-        {
-            node.Children.Add(FromTag(kvp.Key, kvp.Value));
-        }
+        if (compound.Count > 0)
+            node.Children.Add(CreatePlaceholder());
 
         return node;
     }
@@ -147,10 +192,8 @@ public partial class NbtNodeViewModel
             IsEditable = false,
         };
 
-        for (int i = 0; i < list.Count; i++)
-        {
-            node.Children.Add(FromTag($"[{i}]", list[i]));
-        }
+        if (list.Count > 0)
+            node.Children.Add(CreatePlaceholder());
 
         return node;
     }

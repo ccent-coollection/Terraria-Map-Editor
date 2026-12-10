@@ -15,6 +15,13 @@ public partial class NbtExplorerView : UserControl
         DataContext = _vm;
 
         _vm.RequestZoomToTile += OnRequestZoomToTile;
+        AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(OnNodeExpanded));
+    }
+
+    private void OnNodeExpanded(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is TreeViewItem item && item.DataContext is NbtNodeViewModel node)
+            node.EnsureChildrenLoaded();
     }
 
     private void OnRequestZoomToTile(int x, int y)
