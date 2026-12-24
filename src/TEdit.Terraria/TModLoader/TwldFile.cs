@@ -799,7 +799,44 @@ public static class TwldFile
         if (rootTag.ContainsKey("tileEntities"))
             data.ModTileEntities = rootTag.GetList<TagCompound>("tileEntities");
 
+        // Parse Port145 seed core data from the modData list (entry: {mod:"Port145", name:"GSeedCoreSystem", data:{...}})
+        ParsePort145Seeds(rootTag, data);
+
         return data;
+    }
+
+    /// <summary>
+    /// Extracts Port145's GSeedCoreSystem seed state from the "modData" list.
+    /// </summary>
+    private static void ParsePort145Seeds(TagCompound rootTag, TwldData data)
+    {
+        if (!rootTag.ContainsKey("modData"))
+            return;
+
+        var modData = rootTag.GetList<TagCompound>("modData");
+        foreach (var entry in modData)
+        {
+            if (entry == null)
+                continue;
+
+            string mod = entry.GetString("mod");
+            string name = entry.GetString("name");
+            if (mod != "Port145" || name != "GSeedCoreSystem")
+                continue;
+
+            var seedData = new Port145SeedData { RawEntry = entry };
+
+            var dataTag = entry.GetCompound("data");
+            if (entry.ContainsKey("data") && dataTag != null)
+            {
+                seedData.Skyblock = dataTag.GetBool("skyblock");
+                if (dataTag.ContainsKey("seeds"))
+                    seedData.Seeds = dataTag.GetList<string>("seeds");
+            }
+
+            data.Port145Seeds = seedData;
+            return;
+        }
     }
 
     private static void ParseTilesSection(TagCompound tilesTag, TwldData data)
@@ -1076,7 +1113,102 @@ public static class TwldFile
         if (data.ModTileEntities.Count > 0)
             rootTag.Set("tileEntities", data.ModTileEntities);
 
+        // Write back Port145 seed core state into the modData list.
+        WritePort145Seeds(rootTag, data);
+
         return rootTag;
+    }
+
+    /// <summary>
+    /// Writes Port145's GSeedCoreSystem seed state back into the "modData" list,
+    /// preserving the list order and all unrelated entries. Updates the existing
+    /// entry in place when present; appends a new one when the world gained a
+    /// Port145 seed state that did not previously exist.
+    /// </summary>
+    private static void WritePort145Seeds(TagCompound rootTag, TwldData data)
+    {
+        var seedData = data.Port145Seeds;
+        if (seedData == null)
+            return;
+
+        var modData = rootTag.ContainsKey("modData")
+            ? rootTag.GetList<TagCompound>("modData")
+            : new List<TagCompound>();
+
+        // Find the existing GSeedCoreSystem entry, or reuse the raw entry reference.
+        TagCompound? target = seedData.RawEntry;
+        int targetIndex = -1;
+
+        if (target == null)
+        {
+            for (int i = 0; i < modData.Count; i++)
+            {
+                var e = modData[i];
+                if (e != null && e.GetString("mod") == "Port145" && e.GetString("name") == "GSeedCoreSystem")
+                {
+                    target = e;
+                    targetIndex = i;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            targetIndex = modData.IndexOf(target);
+        }
+
+        // Build the updated data tag.
+        var dataTag = target?.GetCompound("data") ?? new TagCompound();
+        dataTag.Set("skyblock", (byte)(seedData.Skyblock ? 1 : 0));
+        if (seedData.Seeds.Count > 0)
+            dataTag.Set("seeds", seedData.Seeds);
+        else
+            dataTag.Remove("seeds");
+
+        if (target == null)
+        {
+            // Append a new entry.
+            target = new TagCompound();
+            target.Set("mod", "Port145");
+            target.Set("name", "GSeedCoreSystem");
+            target.Set("data", dataTag);
+            modData.Add(target);
+        }
+        else
+        {
+            target.Set("data", dataTag);
+            if (targetIndex >= 0)
+                modData[targetIndex] = target;
+        }
+
+        rootTag.Set("modData", modData);
+        seedData.RawEntry = target;
+    }
+
+    /// <summary>
+    /// Copies the World's Port145 seed state back into the TwldData before saving.
+    /// Called from World.Save prior to TwldFile.Save. If the world has no Port145
+    /// seed data (e.g. it was not created by Port145) but the UI set a flag, this
+    /// creates the sidecar entry so the change is persisted.
+    /// </summary>
+    public static void ApplyPort145SeedsFromWorld(World world, TwldData data)
+    {
+        if (data == null || world == null)
+            return;
+
+        bool skyblock = world.Port145Skyblock;
+        var seeds = world.Port145Seeds ?? new List<string>();
+
+        if (data.Port145Seeds == null)
+        {
+            // Only create the entry if there is actually a change to persist.
+            if (!skyblock && seeds.Count == 0)
+                return;
+            data.Port145Seeds = new Port145SeedData();
+        }
+
+        data.Port145Seeds.Skyblock = skyblock;
+        data.Port145Seeds.Seeds = seeds;
     }
 
     private static TagCompound BuildTilesSection(TwldData data)

@@ -148,6 +148,10 @@ public partial class World
                         // edits (paste, delete, move) are reflected in the .twld sidecar.
                         TwldFile.RebuildModChestItems(world, world.TwldData);
                         TwldFile.RebuildModTileEntityItems(world, world.TwldData);
+
+                        // Bridge Port145 seed state back into the sidecar before writing.
+                        TwldFile.ApplyPort145SeedsFromWorld(world, world.TwldData);
+
                         TwldFile.Save(filename, world.TwldData);
                     }
 
@@ -253,6 +257,10 @@ public partial class World
                 if (world.IsTModLoader && world.TwldData != null)
                 {
                     progress?.Report(new ProgressChangedEventArgs(0, ProgressKeys.SavingTModLoaderData));
+
+                    // Bridge Port145 seed state back into the sidecar before writing.
+                    TwldFile.ApplyPort145SeedsFromWorld(world, world.TwldData);
+
                     TwldFile.Save(filename, world.TwldData);
                 }
 
@@ -668,6 +676,13 @@ public partial class World
                         TwldFile.ApplyToWorld(w, twldData);
                         TwldFile.ApplyModChestItems(w, twldData);
                         TwldFile.ApplyModTileEntityItems(w, twldData);
+
+                        // Bridge Port145 seed state into World properties.
+                        if (twldData.Port145Seeds != null)
+                        {
+                            w.Port145Skyblock = twldData.Port145Seeds.Skyblock;
+                            w.Port145Seeds = twldData.Port145Seeds.Seeds;
+                        }
                     }
                 }
             }

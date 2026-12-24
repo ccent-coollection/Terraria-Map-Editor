@@ -416,6 +416,25 @@ public partial class World : ReactiveObject, ITileData
 
     #endregion Seed
 
+    #region Port145 Seed Bridge
+
+    /// <summary>
+    /// Whether the Port145 (1.4.5.8 Backport Meow) Skyblock special seed is active.
+    /// Mirrors Port145's GSeedCoreSystem "skyblock" flag stored in the .twld modData
+    /// (not the vanilla .wld SkyblockWorld field, which requires world version >= 302).
+    /// </summary>
+    [property: Category("Port145")]
+    [Reactive] private bool _port145Skyblock;
+
+    /// <summary>
+    /// Internal keys of the active Port145 secret seeds (e.g. "roundLandmasses").
+    /// Mirrors Port145's GSeedCoreSystem "seeds" list stored in the .twld modData.
+    /// </summary>
+    [property: Category("Port145")]
+    [Reactive] private List<string>? _port145Seeds;
+
+    #endregion Port145 Seed Bridge
+
     #region Ore Tier
 
     [property: Category("Ore Tier")]

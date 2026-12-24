@@ -641,6 +641,8 @@ public class WorldConfiguration
 
     public static Dictionary<string, SecretSeedProperty> SecretSeedByCode => TerrariaDataStore.Instance.SecretSeedByCode;
 
+    public static List<Port145SeedProperty> Port145Seeds => TerrariaDataStore.Instance.Port145Seeds;
+
     public static Dictionary<int, int> TileItemLookup => TerrariaDataStore.Instance.TileItemLookup;
     public static Dictionary<int, int> WallItemLookup => TerrariaDataStore.Instance.WallItemLookup;
 

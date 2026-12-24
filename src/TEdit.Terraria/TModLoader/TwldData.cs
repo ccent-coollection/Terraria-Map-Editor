@@ -45,6 +45,13 @@ public class TwldData
     /// <summary>Header info: used mods, mod versions, etc.</summary>
     public TagCompound Header { get; set; } = new();
 
+    /// <summary>
+    /// Port145 (1.4.5.8 Backport Meow) seed state, parsed from the modData entry
+    /// {mod:"Port145", name:"GSeedCoreSystem", data:{skyblock:bool, seeds:[string]}}.
+    /// Null when the world is not a Port145 world or has no seed core data.
+    /// </summary>
+    public Port145SeedData? Port145Seeds { get; set; }
+
     /// <summary>Container data tag (preserved for round-trip).</summary>
     public TagCompound ContainerData { get; set; } = new();
 

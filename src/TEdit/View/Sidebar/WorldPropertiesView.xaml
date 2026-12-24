@@ -576,6 +576,26 @@
     <CheckBox IsChecked="{Binding CurrentWorld.NoLightningSeed}" Content="{x:Static p:Language.tool_wp_seed_nolightning}" VerticalAlignment="Center" VerticalContentAlignment="Center" />
     <TextBlock />
     <CheckBox IsChecked="{Binding CurrentWorld.NoSpidersSeed}" Content="{x:Static p:Language.tool_wp_seed_nospiders}" VerticalAlignment="Center" VerticalContentAlignment="Center" />
+
+    <Separator Grid.ColumnSpan="2" />
+    <TextBlock Text="Port145 种子（1.4.5.8 Backport Meow）" HorizontalAlignment="Left" FontWeight="Bold" Grid.ColumnSpan="2" Margin="0,4,0,2" />
+    <TextBlock Text="空岛" HorizontalAlignment="Right" />
+    <CheckBox IsChecked="{Binding CurrentWorld.Port145Skyblock, Mode=TwoWay}" Content="开启空岛（Skyblock）" VerticalAlignment="Center" VerticalContentAlignment="Center" />
+    <TextBlock Text="秘密种子" HorizontalAlignment="Right" VerticalAlignment="Top" />
+    <ItemsControl ItemsSource="{Binding Port145SeedToggles}" Margin="0,2">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Content="{Binding DisplayName}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,1,10,1" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Grid.ColumnSpan="2" Text="注意：地形类种子（小行星/错误世界等）仅在新建世界时生效，修改标志不会重建地形。" Foreground="{DynamicResource TextBrush}" Opacity="0.7" TextWrapping="Wrap" Margin="0,2,0,4" />
+
     <Separator Grid.ColumnSpan="2" />
     <TextBlock Text="{x:Static p:Language.tool_wp_crimson}" HorizontalAlignment="Right" />
     <CheckBox IsChecked="{Binding CurrentWorld.IsCrimson}" Content="{x:Static p:Language.tool_wp_crimson}" VerticalAlignment="Center" VerticalContentAlignment="Center" />

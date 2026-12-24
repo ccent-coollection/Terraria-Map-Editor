@@ -44,6 +44,7 @@ public class TerrariaDataStore
     public Dictionary<byte, string> PrefixById { get; } = new();
     public Dictionary<string, TEditColor> GlobalColors { get; } = new();
     public Dictionary<string, SecretSeedProperty> SecretSeedByCode { get; } = new();
+    public List<Port145SeedProperty> Port145Seeds { get; } = new();
 
     // Category dictionaries (for UI dropdowns)
     public Dictionary<int, ItemProperty> ArmorHeadItems { get; } = new();
@@ -271,6 +272,15 @@ public class TerrariaDataStore
         {
             var secretSeeds = JsonDataLoader.LoadListFromResource<SecretSeedProperty>("secretSeeds.json", dataPath);
             PopulateSecretSeeds(secretSeeds);
+        }
+        catch (FileNotFoundException) { }
+
+        // Load Port145 secret seed definitions
+        try
+        {
+            var port145Seeds = JsonDataLoader.LoadListFromResource<Port145SeedProperty>("port145Seeds.json", dataPath);
+            Port145Seeds.Clear();
+            Port145Seeds.AddRange(port145Seeds);
         }
         catch (FileNotFoundException) { }
 

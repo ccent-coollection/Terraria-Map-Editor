@@ -132,6 +132,7 @@ public partial class WorldViewModel : ReactiveObject
 
     // Style preview collections for world properties comboboxes
     public ObservableCollection<StylePreviewItem> TreeStylePreviews { get; } = new();
+    public ObservableCollection<Port145SeedToggle> Port145SeedToggles { get; } = new();
     public ObservableCollection<StylePreviewItem> ForestBgPreviews { get; } = new();
     public ObservableCollection<StylePreviewItem> SnowBgPreviews { get; } = new();
     public ObservableCollection<StylePreviewItem> JungleBgPreviews { get; } = new();
@@ -2551,6 +2552,8 @@ public partial class WorldViewModel : ReactiveObject
 
                 // Subscribe to new world property changes
                 _currentWorld.PropertyChanged += OnWorldPropertyChanged;
+
+                RebuildPort145SeedToggles();
             }
             else
             {
@@ -3257,6 +3260,25 @@ public partial class WorldViewModel : ReactiveObject
             return Path.GetFileNameWithoutExtension(normalized);
         }
         return "newworld";
+    }
+
+    /// <summary>
+    /// Rebuilds the Port145 secret-seed toggle list from the current world's seed state.
+    /// </summary>
+    private void RebuildPort145SeedToggles()
+    {
+        Port145SeedToggles.Clear();
+        if (CurrentWorld == null)
+            return;
+
+        // Ensure a non-null seed list so toggling can mutate it.
+        CurrentWorld.Port145Seeds ??= new List<string>();
+
+        var seedList = CurrentWorld.Port145Seeds;
+        foreach (var seed in WorldConfiguration.Port145Seeds)
+        {
+            Port145SeedToggles.Add(new Port145SeedToggle(seed.Key, seed.Name, seedList));
+        }
     }
 
     private void OnWorldPropertyChanged(object sender, PropertyChangedEventArgs e)

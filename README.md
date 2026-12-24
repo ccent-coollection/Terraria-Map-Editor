@@ -26,3 +26,13 @@ Help update TEdit language support on crowdin https://crowdin.com/project/tedit/
 ## Support
 
 Do you enjoy TEdit, and would you like to show your support? Every donation is appreciated and helps keep development going, servers online and ad free. Thank you for considering becoming a patron. [Patreon](https://www.patreon.com/join/BinaryConstruct)
+
+## Fork additions (tModLoader 1.4.4.9 / Port145)
+
+This fork targets **tModLoader 1.4.4.9 (world version 279)** and the **Port145 (1.4.5.8 Backport Meow)** mod.
+It adds reading, editing and saving of Port145's seed state stored in the `.twld` sidecar
+(`modData` → `Port145/GSeedCoreSystem`: `skyblock` flag and 37 secret seed keys), exposed in the
+World Properties panel as a dedicated "Port145 seeds" section.
+
+- Details, mechanism and limitations: [docs/port145-adaptation.md](docs/port145-adaptation.md)
+- Change history: [CHANGELOG.md](CHANGELOG.md)
